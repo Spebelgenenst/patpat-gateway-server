@@ -1,0 +1,51 @@
+plugins {
+	id 'java'
+}
+
+group = 'net.lopymine.patpat'
+version = '1.0.0'
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.java-websocket:Java-WebSocket:1.6.0'
+	implementation 'com.google.code.gson:gson:2.13.1'
+	implementation 'org.slf4j:slf4j-simple:2.0.17'
+
+	testImplementation platform('org.junit:junit-bom:5.12.2')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 21
+}
+
+processResources {
+	def props = [version: project.version]
+	inputs.properties(props)
+	filesMatching('gateway.properties') {
+		expand(props)
+	}
+}
+
+test {
+	useJUnitPlatform()
+}
+
+// Contains all dependencies, so that it can be started with "java -jar"
+jar {
+	manifest {
+		attributes 'Main-Class': 'net.lopymine.patpat.gateway.GatewayMain'
+	}
+	dependsOn(configurations.runtimeClasspath)
+	from {
+		configurations.runtimeClasspath.collect { zipTree(it) }
+	}
+	from('LICENSE', 'COPYING.LESSER')
+	exclude('META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', '**/module-info.class', 'META-INF/maven/**')
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

@@ -1,0 +1,14 @@
+services:
+  gateway:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "25580:25580"
+    volumes:
+      - gateway-data:/data
+    # For the console: docker compose attach gateway (detach with Ctrl+P, Ctrl+Q)
+    stdin_open: true
+    tty: true
+
+volumes:
+  gateway-data:
