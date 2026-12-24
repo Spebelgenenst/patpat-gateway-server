@@ -1,4 +1,4 @@
-# Copy the jar to /opt/patpat-gateway/gateway.jar and this file to /etc/systemd/system/, then:
+# Copy the program to /opt/patpat-gateway/patpat-gateway-server and this file to /etc/systemd/system/, then:
 #   systemctl enable --now patpat-gateway
 # config.json is created in /var/lib/patpat-gateway
 [Unit]
@@ -9,9 +9,7 @@ Wants=network-online.target
 [Service]
 DynamicUser=yes
 StateDirectory=patpat-gateway
-ExecStart=/usr/bin/java -Xmx128M -jar /opt/patpat-gateway/gateway.jar /var/lib/patpat-gateway
-# The JVM exits with 143 after SIGTERM
-SuccessExitStatus=143
+ExecStart=/opt/patpat-gateway/patpat-gateway-server /var/lib/patpat-gateway
 Restart=on-failure
 
 [Install]

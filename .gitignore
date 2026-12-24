@@ -1,16 +1,7 @@
-.gradle/
-build/
-out/
-bin/
-.idea/
-*.iml
-.vscode/
-.settings/
-.classpath
-.project
-.DS_Store
-
-# created by the gateway at runtime
+/patpat-gateway-server*
+/dist/
 /config.json
 /player-list.txt
-/data/
+*.tmp
+.idea/
+.vscode/

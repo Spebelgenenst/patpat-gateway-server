@@ -14,11 +14,11 @@ It is **not** a Minecraft server. You host it somewhere, and the mod of every fr
 
 ## Start
 
-You need Java 21 or newer. Get `patpat-gateway-server-*.jar` from the artifacts of the *Build* workflow on GitHub, or
-build it with `./gradlew build` (it is in `build/libs` then).
+It is one small program without dependencies. Get the one for your system from the artifacts of the *Build* workflow on
+GitHub (on Linux and macOS, make it executable with `chmod +x`), or build it with `go build` (needs Go 1.24 or newer), and start it:
 
 ```bash
-java -jar patpat-gateway-server-1.0.0.jar
+./patpat-gateway-server
 ```
 
 The first start creates `config.json` with a random password and prints the command for your friends:
@@ -74,12 +74,32 @@ gateway.example.com {
 Players use `wss://gateway.example.com` as the address then. This also works with tunnels that support WebSockets, so
 you don't have to open a port.
 
+## Resources
+
+Measured on Linux with a load generator that connects and pats like the mod. Everybody pats 5 times per second without
+a break, which is the most that the mod allows by default:
+
+| | 1.0.0 (Java) | 2.0.0 (Go) |
+|---|---|---|
+| Memory without players | 80 MB | 10 MB |
+| Memory with 50 players | 182 MB | 16 MB |
+| CPU with 5 players | 3.7 % of a core | 0.5 % of a core |
+| CPU with 50 players | 14.8 % of a core | 7.1 % of a core |
+
+A client with a connection that is too slow misses pats, others don't have to wait for it.
+
+## Update from 1.0.0
+
+Replace the jar with the new program and keep `config.json` and `player-list.txt`. Players don't have to change anything.
+
 ## Development
 
-`./gradlew build` runs the tests. The protocol is described in [PROTOCOL.md](PROTOCOL.md).
+`go test ./...` runs the tests, `./build.sh` builds the program for all systems. The protocol is described in
+[PROTOCOL.md](PROTOCOL.md).
 
 ## License
 
 [GPL-3.0](LICENSE). The behavior of the player list, the rate limit and the commands and parts of their code are based
 on the [PatPat plugin](https://github.com/LopyMine/PatPat-Plugin) by LopyMine and nikita51, which is licensed under the
 [LGPL-3.0](COPYING.LESSER).
+The libraries in the program are listed in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
