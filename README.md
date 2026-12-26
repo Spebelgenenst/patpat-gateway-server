@@ -14,8 +14,9 @@ It is **not** a Minecraft server. You host it somewhere, and the mod of every fr
 
 ## Start
 
-It is one small program without dependencies. Get the one for your system from the artifacts of the *Build* workflow on
-GitHub (on Linux and macOS, make it executable with `chmod +x`), or build it with `go build` (needs Go 1.24 or newer), and start it:
+It is one small program without dependencies. Get the one for your system from the
+[releases](https://github.com/Spebelgenenst/patpat-gateway-server/releases), or build it with `go build` (needs Go 1.24
+or newer), and start it:
 
 ```bash
 ./patpat-gateway-server
