@@ -1,0 +1,7 @@
+/patpat-gateway-server*
+/dist/
+/config.json
+/player-list.txt
+*.tmp
+.idea/
+.vscode/

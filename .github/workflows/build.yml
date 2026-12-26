@@ -1,0 +1,23 @@
+name: Build
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patpat-gateway-server
+          path: dist/
