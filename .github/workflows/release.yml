@@ -1,0 +1,48 @@
+# Builds the programs and attaches them to a release
+name: Release
+on:
+  release:
+    types: [published]
+  # For releases which already exist
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release, for example v2.0.0
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Check that the tag matches the version of the program
+        run: grep -qxF "const version = \"${TAG#v}\"" main.go
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go test -race ./...
+      - run: ./build.sh
+      - name: Pack
+        working-directory: dist
+        run: |
+          mkdir ../release
+          for directory in patpat-gateway-server-*; do
+            system=${directory#patpat-gateway-server-}
+            name=patpat-gateway-server-${TAG#v}-${system/darwin/macos}
+            mv "$directory" "$name"
+            case $system in
+              windows-*) zip -qr "../release/$name.zip" "$name" ;;
+              *) tar czf "../release/$name.tar.gz" --owner=0 --group=0 "$name" ;;
+            esac
+          done
+      - run: gh release upload "$TAG" release/* --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
